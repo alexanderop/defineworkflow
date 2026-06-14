@@ -24,3 +24,7 @@ Knowledge store of past problems and learnings. Read the relevant file before wo
 - [Claude --json-schema silently ignores any schema carrying a $schema key](integration-issues/claude-json-schema-ignores-dollar-schema-key.md)
 - [Claude schema output can be prose before structured_output](integration-issues/claude-schema-output-retry.md)
 - [transformScript detect/replace desync: a defineWorkflow export named in a comment breaks the rewrite](integration-issues/transformscript-comment-export-desync.md)
+
+## Security
+
+- [Polynomial-ReDoS in three regexes: a whitespace quantifier flanking a lazy body causes O(n²) backtracking](security/polynomial-redos-regex-hardening.md)
