@@ -11,13 +11,14 @@ through pluggable harness adapters (Claude/Codex/Copilot CLIs or the raw Anthrop
 is streamed to a React+Ink terminal UI.
 
 pnpm workspaces (pnpm ≥11), ESM-only, Node ≥20. Packages build with **tsup**, test with **vitest**,
-lint with **oxlint**, and git hooks run via **lefthook**.
+lint with **oxlint**, format with **oxfmt**, and git hooks run via **lefthook**.
 
 ## Build / Test / Lint
 
 - **Build all packages** (topological): `pnpm build`
 - **Type-check**: `pnpm typecheck` — builds first (declarations feed dependent packages), then `tsc --noEmit` per package
 - **Lint**: `pnpm lint` (oxlint)
+- **Format**: `pnpm format` (oxfmt — auto-formats all TS/JS/JSON/MD); `pnpm format:check` to verify without writing
 - **Unused code/deps**: `pnpm knip` — flags unused files, dependencies, and exports (config in
   `knip.json`; runs in CI after typecheck so each package's `dist/` exists). Read the knip
   false-positives note under `docs/solutions/developer-experience/` before acting on a finding.
@@ -28,7 +29,7 @@ lint with **oxlint**, and git hooks run via **lefthook**.
 - **e2e tests**: `pnpm test:e2e` — sets `WORKFLOW_E2E=1` and runs the `e2e` project (these spawn real agents and use tokens)
 - **Run the example workflow end-to-end**: `pnpm example` (builds, then runs `packages/examples/src/haiku.workflow.ts` via the CLI — spawns a real Claude agent)
 
-`lefthook` runs `lint` + `typecheck` on **pre-commit** (parallel) and `test` on **pre-push**.
+`lefthook` pre-commit runs four commands in parallel: `format` (priority 1 — oxfmt auto-formats staged files and re-stages them via `stage_fixed: true`), `lint`, `typecheck`, and `react-doctor` (scoped to `packages/ui/src/*.{ts,tsx}` — runs only when UI files are staged). Pre-push runs `test`.
 
 ### Test layout & conventions
 
