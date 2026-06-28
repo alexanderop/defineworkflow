@@ -22,6 +22,10 @@ npm install defineworkflow      # provides the `defineworkflow` CLI + authoring 
 
 ## The shape (copy this)
 
+`run()` receives a `WorkflowContext` with all primitives, so you can either import them at the top
+and ignore the argument, or destructure from `run({ agent, log, ... })`. Both styles work — choose
+whichever reads better for your workflow.
+
 ```ts
 // tweet-contest.workflow.ts
 import { agent, args, defineWorkflow, log, parallel, phase, z } from "defineworkflow";
@@ -76,10 +80,13 @@ These are the things that silently break a run or fail to type-check. Get them r
 1. **`defineWorkflow(...)` must be the FIRST runtime statement in the file.** Only `import`s and
    _type-only_ declarations (`interface`, `type`) may precede it. So declare your **zod schemas and
    `profile()` calls INSIDE `run()`**, not at module scope. A `const Schema = z.object(...)` at the
-   top of the file is the most common cause of a workflow that won't start.
+   top of the file is the most common cause of a workflow that won't start. Exception: in a
+   **multi-file workflow**, helper files (e.g. `schemas.ts`) are not the entry, so schemas at their
+   module scope are fine — the restriction only applies to the entry file that exports `defineWorkflow`.
 2. **No nondeterministic globals.** `Date.now()`, `Math.random()`, and argless `new Date()` are
    forbidden inside the sandbox — they break journal replay. Need a unique path or seed? Pass it via
-   `args`. `Array.map/filter/forEach`, `JSON`, `Math.*` (except random) are fine.
+   `args`. `Array.map/filter/forEach`, `JSON`, `Math.*` (except random), and `new URL(u)` /
+   `URLSearchParams` (deterministic host globals) are fine.
 3. **`args` is `unknown`.** Cast it: `const { topic } = (args ?? {}) as { topic?: string }`. Reading
    `args.topic` directly does not type-check.
 4. **`harness` is required and is the single source of truth.** No auto-detect, no CLI override. The
@@ -89,18 +96,18 @@ These are the things that silently break a run or fail to type-check. Get them r
 
 ## Primitives
 
-| Primitive                       | Signature                                                                | Use                                                                                                                                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agent(prompt, opts?)`          | `(string, { label?, phase?, model?, schema? }) => Promise<T \| unknown>` | Invoke one coding agent. With a zod `schema`, resolves to the inferred type; without, resolves to the raw text as `unknown`.                                                                |
-| `agent(profile, prompt, opts?)` | adds a leading `Profile`                                                 | Apply reusable defaults (see `profile()`).                                                                                                                                                  |
-| `parallel(thunks)`              | `Array<() => Promise<T>> => Promise<T[]>`                                | **Barrier.** Pass _thunks_ (`() => agent(...)`), not promises. Awaits all; a thrown thunk becomes `null` in the array — `.filter(Boolean)`.                                                 |
-| `pipeline(items, ...stages)`    | each stage `(prev, item, i) => Promise<R>`                               | **No barrier.** Each item flows through all stages independently; item B can be in stage 1 while A is in stage 3. A throwing stage drops that item to `null`. Default for multi-stage work. |
-| `phase(title)`                  | `(string) => void`                                                       | Switch the active progress group; match a `meta.phases[].title`.                                                                                                                            |
-| `log(msg)`                      | `(string) => void`                                                       | Emit a progress line.                                                                                                                                                                       |
-| `askUserQuestion(opts)`         | `({ key, question, choices?, allowOther?, default }) => Promise<string>` | Pause and ask the human; `question` is markdown. Answer is journaled (resume never re-asks). Headless falls back to `--answers` then `default`.                                             |
-| `workflow(ref, args?)`          | runs another workflow inline                                             | Nested one level deep only; shares the parent budget.                                                                                                                                       |
-| `profile(config)`               | `({ instructions?, model?, ... }) => Profile`                            | Bundle reusable agent defaults; declare inside `run()`.                                                                                                                                     |
-| `budget`                        | `{ total, spent(), remaining(), record() }`                              | Token budget; `remaining()` is `Infinity` when uncapped.                                                                                                                                    |
+| Primitive                       | Signature                                                                                                   | Use                                                                                                                                                                                                                                                                                           |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agent(prompt, opts?)`          | `(string, { label?, phase?, schema?, model?, instructions?, adapter?, agentType?, isolation? }) => Promise<T \| unknown>` | Invoke one coding agent. With a zod `schema`, resolves to the inferred type; without, resolves to the raw text as `unknown`. `instructions` prepends a persona/system hint to the prompt; `isolation: "worktree"` runs the agent in an isolated copy of the repo.                            |
+| `agent(profile, prompt, opts?)` | adds a leading `Profile`                                                                                    | Apply reusable defaults (see `profile()`). Per-call `opts` override the profile.                                                                                                                                                                                                              |
+| `parallel(thunks)`              | `Array<() => Promise<T>> => Promise<T[]>`                                                                   | **Barrier.** Pass _thunks_ (`() => agent(...)`), not promises. Awaits all; a thrown thunk becomes `null` in the array — `.filter(Boolean)`.                                                                                                                                                   |
+| `pipeline(items, ...stages)`    | each stage `(prev, item, i) => Promise<R>`                                                                  | **No barrier.** Each item flows through all stages independently; item B can be in stage 1 while A is in stage 3. A throwing stage drops that item to `null`. **Typed** (1–5 stages): each stage's `prev` is inferred from the prior stage's return — no casts. Default for multi-stage work. |
+| `phase(title)`                  | `(string) => void`                                                                                          | Switch the active progress group; match a `meta.phases[].title`.                                                                                                                                                                                                                              |
+| `log(msg)`                      | `(string) => void`                                                                                          | Emit a progress line.                                                                                                                                                                                                                                                                         |
+| `askUserQuestion(opts)`         | `({ question, key?, choices?, allowOther?, default?, label?, phase? }) => Promise<string>`                  | Pause and ask the human; `question` is markdown. `key` is optional — omit to auto-derive from seq/phase/label. Answer is journaled (resume never re-asks). Headless falls back to `--answers[key]` then `default`.                                                                            |
+| `workflow(ref, args?)`          | runs another workflow inline                                                                                | Nested one level deep only; shares the parent budget.                                                                                                                                                                                                                                         |
+| `profile(config)`               | `({ adapter?, model?, agentType?, isolation?, instructions? }) => Profile`                                  | Bundle reusable agent defaults; declare inside `run()`.                                                                                                                                                                                                                                       |
+| `budget`                        | `{ total, spent(), remaining(), record() }`                                                                 | Token budget; `remaining()` is `Infinity` when uncapped.                                                                                                                                                                                                                                      |
 
 ## Structured output with zod
 
