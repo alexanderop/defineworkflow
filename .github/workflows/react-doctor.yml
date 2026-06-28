@@ -37,14 +37,14 @@ jobs:
       pull-requests: write # sticky summary comment + changed-files scoping
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           fetch-depth: 0 # full history so a changed-files diff can resolve the base
           persist-credentials: false # don't leave the git token on disk
 
       - name: React Doctor
         # react-doctor publishes no release tags, so pin to the main-branch SHA.
-        uses: millionco/react-doctor@6448d5bfe1a920003a0d74d4080351d973dcbc0b # zizmor: ignore[stale-action-refs]
+        uses: millionco/react-doctor@e2393c4a6b842efc72d5c225273c0de918a13450 # zizmor: ignore[stale-action-refs]
         with:
           directory: packages/ui
           fail-on: error
