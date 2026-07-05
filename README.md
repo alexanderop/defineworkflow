@@ -247,6 +247,8 @@ failed `Result` into a thrown error so author code can use normal `try`/`catch`.
 pnpm build          # build all packages (topological, via tsup)
 pnpm typecheck      # build declarations, then tsc --noEmit per package
 pnpm lint           # oxlint
+pnpm format         # oxfmt, writes changes
+pnpm format:check   # oxfmt --check, used in CI
 pnpm test           # vitest, the "unit" project
 pnpm test:watch
 pnpm test:e2e       # WORKFLOW_E2E=1 — spawns real agents, uses tokens
@@ -261,13 +263,15 @@ Tests are **colocated** with source as `*.test.ts(x)`. The vitest config
 **`@workflow/test-support`** — `createScriptedRunner()` / `createMockRunner()`
 and `createFakeProcessRunner()` — instead of spawning real CLIs in unit tests.
 
-`lefthook` runs lint + typecheck on **pre-commit** and tests on **pre-push**.
+`lefthook` runs four steps in parallel on **pre-commit** — `format` (oxfmt over staged files, then
+re-staging its fixes), `lint`, `typecheck`, and `react-doctor` (a staged health check for `packages/ui`'s
+Ink components) — and tests on **pre-push**.
 
 ### Stack
 
 pnpm workspaces · ESM-only · TypeScript (strict, `noUncheckedIndexedAccess`,
 `exactOptionalPropertyTypes`, `verbatimModuleSyntax`) · tsup · vitest · oxlint ·
-zod · neverthrow · React + Ink.
+oxfmt · zod · neverthrow · React + Ink.
 
 ## License
 
