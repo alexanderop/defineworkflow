@@ -11,13 +11,16 @@ through pluggable harness adapters (Claude/Codex/Copilot CLIs or the raw Anthrop
 is streamed to a React+Ink terminal UI.
 
 pnpm workspaces (pnpm ≥11), ESM-only, Node ≥20. Packages build with **tsup**, test with **vitest**,
-lint with **oxlint**, and git hooks run via **lefthook**.
+lint with **oxlint**, format with **oxfmt**, and git hooks run via **lefthook**.
 
 ## Build / Test / Lint
 
 - **Build all packages** (topological): `pnpm build`
 - **Type-check**: `pnpm typecheck` — builds first (declarations feed dependent packages), then `tsc --noEmit` per package
 - **Lint**: `pnpm lint` (oxlint)
+- **Format**: `pnpm format` (oxfmt, writes) / `pnpm format:check` (oxfmt, CI-safe check-only). Config
+  is `.oxfmtrc.json` — it ignores the vendored read-only `repos/`, the VitePress `apps/` site (Vue
+  SFCs trip oxfmt's parser), and release-please-owned `CHANGELOG.md` files.
 - **Unused code/deps**: `pnpm knip` — flags unused files, dependencies, and exports (config in
   `knip.json`; runs in CI after typecheck so each package's `dist/` exists). Read the knip
   false-positives note under `docs/solutions/developer-experience/` before acting on a finding.
@@ -28,7 +31,10 @@ lint with **oxlint**, and git hooks run via **lefthook**.
 - **e2e tests**: `pnpm test:e2e` — sets `WORKFLOW_E2E=1` and runs the `e2e` project (these spawn real agents and use tokens)
 - **Run the example workflow end-to-end**: `pnpm example` (builds, then runs `packages/examples/src/haiku.workflow.ts` via the CLI — spawns a real Claude agent)
 
-`lefthook` runs `lint` + `typecheck` on **pre-commit** (parallel) and `test` on **pre-push**.
+`lefthook` runs four commands in parallel on **pre-commit**: `format` (oxfmt over staged files,
+re-staged via `stage_fixed`), `lint`, `typecheck`, and `react-doctor` (a health check scoped to staged
+`packages/ui/src/*.{ts,tsx}`, config at `packages/ui/react-doctor.config.json` — CI runs the full,
+unscoped scan). `test` runs on **pre-push**.
 
 ### Test layout & conventions
 
