@@ -11,13 +11,16 @@ through pluggable harness adapters (Claude/Codex/Copilot CLIs or the raw Anthrop
 is streamed to a React+Ink terminal UI.
 
 pnpm workspaces (pnpm ≥11), ESM-only, Node ≥20. Packages build with **tsup**, test with **vitest**,
-lint with **oxlint**, and git hooks run via **lefthook**.
+lint with **oxlint**, format with **oxfmt**, and git hooks run via **lefthook**.
 
 ## Build / Test / Lint
 
 - **Build all packages** (topological): `pnpm build`
 - **Type-check**: `pnpm typecheck` — builds first (declarations feed dependent packages), then `tsc --noEmit` per package
 - **Lint**: `pnpm lint` (oxlint)
+- **Format**: `pnpm format` (oxfmt, writes) / `pnpm format:check` (oxfmt `--check`, CI-safe). Config in
+  `.oxfmtrc.json`; it ignores `repos/**`, `apps/**` (the VitePress site's Vue SFCs trip oxfmt's parser),
+  and `**/CHANGELOG.md`.
 - **Unused code/deps**: `pnpm knip` — flags unused files, dependencies, and exports (config in
   `knip.json`; runs in CI after typecheck so each package's `dist/` exists). Read the knip
   false-positives note under `docs/solutions/developer-experience/` before acting on a finding.
@@ -27,8 +30,12 @@ lint with **oxlint**, and git hooks run via **lefthook**.
 - **Filter by test name**: `pnpm vitest run packages/core/src/runtime.test.ts -t "nested"`
 - **e2e tests**: `pnpm test:e2e` — sets `WORKFLOW_E2E=1` and runs the `e2e` project (these spawn real agents and use tokens)
 - **Run the example workflow end-to-end**: `pnpm example` (builds, then runs `packages/examples/src/haiku.workflow.ts` via the CLI — spawns a real Claude agent)
+- **Docs site**: `pnpm docs:dev` / `pnpm docs:build` / `pnpm docs:preview` — runs the VitePress site in `apps/docs`
 
-`lefthook` runs `lint` + `typecheck` on **pre-commit** (parallel) and `test` on **pre-push**.
+On **pre-commit** (parallel), `lefthook` runs: `format` (oxfmt on staged files, `stage_fixed: true` so
+edits are re-staged automatically), `lint`, `typecheck`, and `react-doctor` (a staged-files health check
+scoped to `packages/ui/src/*.{ts,tsx}`, config in `packages/ui/react-doctor.config.json`). **pre-push**
+runs `test`.
 
 ### Test layout & conventions
 
@@ -267,6 +274,16 @@ Private, test-only package — the shared home for deterministic test helpers (s
 conventions_ above). `src/factories.ts` holds the leaf data factories (`event`, `agentResult`,
 `usage`, `agentRequest`, `runCtx`, `workflowSource`); `src/index.ts` also re-exports the engine's
 reusable fakes so tests have one import path. Never imported by production code.
+
+### `apps/docs`
+
+The public documentation site (VitePress), the implementation of the design in
+`docs/superpowers/specs/2026-05-30-docs-site-design.md`. `index.md` is the landing page; `guide/`
+covers concepts (`sandbox`, `agent-lifecycle`, `parallel-pipeline`, `concurrency`, `events`,
+`journal-resume`, `terminal-ui`, `diagrams`); `adapters.md` and `cli.md` cover the harness backends and
+the `workflow` binary. Run locally with `pnpm docs:dev`; build with `pnpm docs:build`. Lives under
+`apps/`, not `packages/`, so it's excluded from `pnpm build`/`pnpm typecheck` (`--filter=!./apps/*`)
+and from oxfmt (its Vue SFCs trip oxfmt's parser).
 
 ## Reference
 
