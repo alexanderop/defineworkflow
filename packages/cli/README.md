@@ -12,11 +12,11 @@ Command-line interface for the workflow engine.
 
 ## Example workflows
 
-Runnable example workflows live in `packages/examples/src/` as `*.workflow.ts` files, each
-authored with `defineWorkflow` from the `defineworkflow` package:
+Runnable example workflows live in `packages/examples/src/` as `*.workflow.ts` files (or
+folders, for multi-file examples), each authored with `defineWorkflow` from the `defineworkflow`
+package. See `packages/examples/README.md` for the full, up-to-date list — it currently includes
+`haiku`, `smoke`, `multi-file-haiku/`, `vue-newsletter`, `deep-research/`, `feature-pipeline`,
+`question`, `tri-harness`, `worktree`, and `zod-mock`.
 
-- `packages/examples/src/haiku.workflow.ts` — minimal single-`agent()` example
-- `packages/examples/src/smoke.workflow.ts`
-- `packages/examples/src/vue-newsletter.workflow.ts`
-
-Run one by path, e.g. `workflow run packages/examples/src/haiku.workflow.ts --yes`.
+Run one by path, e.g. `workflow run packages/examples/src/haiku.workflow.ts --yes`, or via its
+`pnpm --filter @workflow/examples <name>` script.

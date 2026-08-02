@@ -26,7 +26,7 @@ lint with **oxlint**, and git hooks run via **lefthook**.
 - **Run a single test file**: `pnpm vitest run packages/core/src/runtime.test.ts`
 - **Filter by test name**: `pnpm vitest run packages/core/src/runtime.test.ts -t "nested"`
 - **e2e tests**: `pnpm test:e2e` — sets `WORKFLOW_E2E=1` and runs the `e2e` project (these spawn real agents and use tokens)
-- **Run the example workflow end-to-end**: `pnpm example` (builds, then runs `packages/examples/src/haiku.workflow.ts` via the CLI — spawns a real Claude agent)
+- **Run the example workflow end-to-end**: `pnpm example` (builds, then runs `packages/examples/src/haiku.workflow.ts` via the CLI — spawns a real Copilot agent)
 
 `lefthook` runs `lint` + `typecheck` on **pre-commit** (parallel) and `test` on **pre-push**.
 
@@ -255,11 +255,20 @@ workflow; a hand-placed multi-file nested workflow is not bundled by the nested 
 
 ### `packages/examples`
 
-Runnable example workflows (private). `src/haiku.workflow.ts` is the minimal single-`agent()` example
-(a `defineWorkflow` default export); run via `pnpm example` or
+Runnable example workflows (private), each a `pnpm --filter @workflow/examples <script>` entry
+in its `package.json`. `src/haiku.workflow.ts` is the minimal single-`agent()` example (a
+`defineWorkflow` default export); run via `pnpm example` or
 `workflow run packages/examples/src/haiku.workflow.ts --yes`. `src/multi-file-haiku/` is the
 multi-file counterpart (entry + sibling `schemas.ts`/`prompts.ts`), run via `pnpm --filter
-@workflow/examples multi-file-haiku`.
+@workflow/examples multi-file-haiku`. Other examples: `smoke.workflow.ts` (fast no-schema
+parallel+phases smoke test), `vue-newsletter.workflow.ts` (parallel research fan-out synthesized
+into a newsletter, `pnpm newsletter`), `deep-research/` (multi-file: fan out web searches,
+adversarially verify claims, synthesize a cited report, `pnpm --filter @workflow/examples
+deep-research`), `feature-pipeline.workflow.ts` (drives a feature through on-disk TDD/review/
+refactor), `question.workflow.ts` (`askUserQuestion()` demo, `pnpm question`), `tri-harness.workflow.ts`
+(same task run on claude/codex/copilot, then judged, `pnpm tri-harness`), `worktree.workflow.ts`
+(demonstrates `isolation: "worktree"` — two parallel agents in isolated cwds), and
+`zod-mock.workflow.ts` (tiny schema smoke test, `pnpm zod`).
 
 ### `packages/test-support`
 
