@@ -10,14 +10,17 @@ from a checkpoint without re-invoking the model. Scripts run in a VM sandbox, ag
 through pluggable harness adapters (Claude/Codex/Copilot CLIs or the raw Anthropic API), and progress
 is streamed to a React+Ink terminal UI.
 
-pnpm workspaces (pnpm ≥11), ESM-only, Node ≥20. Packages build with **tsup**, test with **vitest**,
-lint with **oxlint**, and git hooks run via **lefthook**.
+pnpm workspaces (pnpm ≥11), ESM-only, Node ≥24. Packages build with **tsup**, test with **vitest**,
+lint with **oxlint**, format with **oxfmt**, and git hooks run via **lefthook**.
 
 ## Build / Test / Lint
 
 - **Build all packages** (topological): `pnpm build`
 - **Type-check**: `pnpm typecheck` — builds first (declarations feed dependent packages), then `tsc --noEmit` per package
 - **Lint**: `pnpm lint` (oxlint)
+- **Format**: `pnpm format` (oxfmt, writes) / `pnpm format:check` (oxfmt, CI-safe check). Config in
+  `.oxfmtrc.json`, which excludes the vendored read-only `repos/`, the VitePress `apps/docs` site
+  (Vue SFCs trip oxfmt's parser), and release-please-owned CHANGELOGs.
 - **Unused code/deps**: `pnpm knip` — flags unused files, dependencies, and exports (config in
   `knip.json`; runs in CI after typecheck so each package's `dist/` exists). Read the knip
   false-positives note under `docs/solutions/developer-experience/` before acting on a finding.
@@ -27,8 +30,14 @@ lint with **oxlint**, and git hooks run via **lefthook**.
 - **Filter by test name**: `pnpm vitest run packages/core/src/runtime.test.ts -t "nested"`
 - **e2e tests**: `pnpm test:e2e` — sets `WORKFLOW_E2E=1` and runs the `e2e` project (these spawn real agents and use tokens)
 - **Run the example workflow end-to-end**: `pnpm example` (builds, then runs `packages/examples/src/haiku.workflow.ts` via the CLI — spawns a real Claude agent)
+- **Docs site**: `pnpm docs:dev` / `pnpm docs:build` / `pnpm docs:preview` — the VitePress site at
+  `apps/docs` (package `@workflow/docs`, private, never published). Excluded from `pnpm build` /
+  `pnpm typecheck` (both filter out `./apps/*`) since it's a docs artifact, not a published package.
 
-`lefthook` runs `lint` + `typecheck` on **pre-commit** (parallel) and `test` on **pre-push**.
+`lefthook` runs `format` (auto-fixes staged files with oxfmt and re-stages them), `lint`, and
+`typecheck` in parallel on **pre-commit**, plus a scoped `react-doctor` health check when staged
+files touch `packages/ui/src` (config in `packages/ui/react-doctor.config.json`); `test` runs on
+**pre-push**.
 
 ### Test layout & conventions
 
@@ -255,11 +264,21 @@ workflow; a hand-placed multi-file nested workflow is not bundled by the nested 
 
 ### `packages/examples`
 
-Runnable example workflows (private). `src/haiku.workflow.ts` is the minimal single-`agent()` example
-(a `defineWorkflow` default export); run via `pnpm example` or
+Runnable example workflows (private), each with a `pnpm --filter @workflow/examples <script>`
+entry (several also have a root-level shortcut). `src/haiku.workflow.ts` is the minimal
+single-`agent()` example (a `defineWorkflow` default export); run via `pnpm example` or
 `workflow run packages/examples/src/haiku.workflow.ts --yes`. `src/multi-file-haiku/` is the
-multi-file counterpart (entry + sibling `schemas.ts`/`prompts.ts`), run via `pnpm --filter
-@workflow/examples multi-file-haiku`.
+multi-file counterpart (entry + sibling `schemas.ts`/`prompts.ts`), run via `pnpm
+example:multi-file`. Other examples cover specific engine features: `tri-harness.workflow.ts` (same
+task run on claude/codex/copilot, then judged — `pnpm tri-harness`), `question.workflow.ts`
+(`askUserQuestion()` — `pnpm question`), `zod-mock.workflow.ts` (minimal schema-authoring smoke test
+— `pnpm zod`), `worktree.workflow.ts` (`isolation:"worktree"` running two parallel agents in
+isolated cwds), `feature-pipeline.workflow.ts` (a full on-disk TDD pipeline: implement → review →
+refactor), and the multi-file `deep-research/` and `vue-newsletter.workflow.ts` (parallel research
+fan-out, adversarial verification, synthesis). The root `pnpm newsletter` shortcut for the latter is
+stale — its first step, `pnpm --filter @workflow/newsletter build`, targets a package name that no
+longer exists in the workspace (pnpm silently no-ops on an unmatched filter rather than failing), so
+prefer `pnpm --filter @workflow/examples vue-newsletter` directly.
 
 ### `packages/test-support`
 
@@ -267,6 +286,17 @@ Private, test-only package — the shared home for deterministic test helpers (s
 conventions_ above). `src/factories.ts` holds the leaf data factories (`event`, `agentResult`,
 `usage`, `agentRequest`, `runCtx`, `workflowSource`); `src/index.ts` also re-exports the engine's
 reusable fakes so tests have one import path. Never imported by production code.
+
+### `apps/docs`
+
+The public documentation site (private package `@workflow/docs`, never published) — **VitePress**,
+with Vue components (`@dagrejs/dagre` + `roughjs`) powering hand-drawn-style architecture diagrams
+under `.vitepress/theme/`. Content covers the authoring guide (`guide/index.md`), the sandbox
+(`guide/sandbox.md`), agent lifecycle, concurrency, journal/resume, events, and terminal UI, plus
+adapter (`adapters.md`) and CLI (`cli.md`) reference. Run locally with `pnpm docs:dev`; build with
+`pnpm docs:build`. It's excluded from the root `pnpm build`/`pnpm typecheck` (`--filter=!./apps/*`)
+and from `oxfmt` (`.oxfmtrc.json` — Vue SFCs trip its parser), since it's a docs artifact rather than
+a published workspace package.
 
 ## Reference
 

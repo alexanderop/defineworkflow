@@ -61,7 +61,7 @@ probabilistic:
 
 ## Install / Quick start
 
-Requires **Node ≥20** and **pnpm ≥11**.
+Requires **Node ≥24** and **pnpm ≥11**.
 
 ```bash
 git clone <this-repo> && cd workflow
