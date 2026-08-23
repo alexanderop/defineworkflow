@@ -159,6 +159,8 @@ neither matches the run fails fast rather than blocking on input.
 
 Each page below is an interactive walkthrough built from the real source of `@workflow/core`:
 
+- **[Multi-file workflows](/guide/multi-file-workflows)** — split an entry file from its schemas and
+  prompts; the CLI bundles them before the run.
 - **[The agent() lifecycle](/guide/agent-lifecycle)** — the 13 steps every call walks. Start here.
 - **[Journal & resume](/guide/journal-resume)** — why resume costs zero tokens.
 - **[Concurrency & the semaphore](/guide/concurrency)** — how N-at-a-time is enforced.

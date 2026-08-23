@@ -39,6 +39,7 @@ export default defineConfig({
         items: [
           { text: "What is workflow?", link: "/guide/" },
           { text: "The terminal UI (playground)", link: "/guide/terminal-ui" },
+          { text: "Multi-file workflows", link: "/guide/multi-file-workflows" },
         ],
       },
       {
