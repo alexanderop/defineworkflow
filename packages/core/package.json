@@ -16,12 +16,12 @@
   },
   "dependencies": {
     "@workflow/schema": "workspace:*",
-    "acorn": "^8.16.0",
-    "esbuild": "^0.28.0",
+    "acorn": "^8.18.0",
+    "esbuild": "^0.28.2",
     "neverthrow": "^8.1.0",
-    "type-fest": "^5.6.0"
+    "type-fest": "^5.8.0"
   },
   "devDependencies": {
-    "zod": "^4.0.0"
+    "zod": "^4.5.1"
   }
 }
