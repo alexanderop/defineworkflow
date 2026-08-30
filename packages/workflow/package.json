@@ -54,14 +54,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.100.1",
-    "acorn": "^8.16.0",
+    "@anthropic-ai/sdk": "^0.122.0",
+    "acorn": "^8.18.0",
     "ajv": "^8.17.0",
-    "esbuild": "^0.28.0",
-    "ink": "^7.0.5",
+    "esbuild": "^0.28.2",
+    "ink": "^7.1.1",
     "neverthrow": "^8.1.0",
-    "react": "^19.2.6",
-    "zod": "^4.0.0"
+    "react": "^19.2.8",
+    "zod": "^4.5.1"
   },
   "devDependencies": {
     "@workflow/adapters": "workspace:*",

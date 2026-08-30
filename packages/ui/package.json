@@ -18,11 +18,11 @@
   },
   "dependencies": {
     "@workflow/core": "workspace:*",
-    "ink": "^7.0.5",
-    "react": "^19.2.6"
+    "ink": "^7.1.1",
+    "react": "^19.2.8"
   },
   "devDependencies": {
-    "@types/react": "^19.2.15",
+    "@types/react": "^19.2.18",
     "@workflow/test-support": "workspace:*",
     "ink-testing-library": "^4.0.0"
   }
