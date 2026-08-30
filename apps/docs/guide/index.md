@@ -165,3 +165,5 @@ Each page below is an interactive walkthrough built from the real source of `@wo
 - **[parallel() vs pipeline()](/guide/parallel-pipeline)** — the barrier, visualized.
 - **[Events & RunState](/guide/events)** — the one observable.
 - **[The sandbox](/guide/sandbox)** — determinism as a contract.
+- **[Multi-file workflows](/guide/multi-file-workflows)** — split an entry file from its schemas
+  and prompts; the CLI bundles them before the sandbox runs.

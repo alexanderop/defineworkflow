@@ -51,6 +51,7 @@ export default defineConfig({
           { text: "parallel() vs pipeline()", link: "/guide/parallel-pipeline" },
           { text: "Events & RunState", link: "/guide/events" },
           { text: "The sandbox", link: "/guide/sandbox" },
+          { text: "Multi-file workflows", link: "/guide/multi-file-workflows" },
         ],
       },
       {
